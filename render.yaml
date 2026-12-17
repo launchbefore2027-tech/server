@@ -60,8 +60,20 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
 
-      # --- MSG91 OTP ---
-      - key: MSG91_TOKEN
+      # --- MSG91 OTP (SMS) ---
+      - key: MSG91_AUTHKEY
+        sync: false
+      - key: MSG91_TEMPLATE_ID
+        sync: false
+      - key: MSG91_SENDER_ID
+        sync: false
+
+      # --- SendGrid (email OTP in sendOtpUtils) ---
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: SENDGRID_FROM_EMAIL
+        sync: false
+      - key: SENDGRID_FROM_NAME
         sync: false
 
       - key: ENABLE_DEBUG_ROUTES
