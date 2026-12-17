@@ -15,6 +15,7 @@ import {
   verifyOtpIdentifierLimiter,
   registerLimiter,
   adminAuthLimiter,
+  paymentCreateLimiter,
   helmetConfig,
 } from "./middleware/security.js";
 import { authorizeDocumentAccess } from "./middleware/documentAccess.js";
@@ -59,6 +60,8 @@ import { userOrderRoute } from "./routes/user/order.js";
 import { contactRoute } from "./routes/user/contact.js";
 import { userFaqRoute } from "./routes/user/faq.js";
 import { userQRCodeRoute } from "./routes/user/qrCode.js";
+import { userPaymentsRoute } from "./routes/user/payments.js";
+import { paymentWebhookRoute } from "./routes/paymentWebhooks.js";
 
 // Debug Routes
 import msg91DebugRoute from "./routes/debug/msg91Debug.js";
@@ -124,6 +127,7 @@ app.use(["/api/user/login", "/api/user/resend-otp"], otpSendIdentifierLimiter);
 app.use("/api/user/verify-otp", verifyOtpIpLimiter, verifyOtpIdentifierLimiter);
 app.use("/api/user/register", registerLimiter);
 app.use("/api/admin/user/login", adminAuthLimiter);
+app.use("/api/payments/deposit", paymentCreateLimiter);
 
 // User Routes
 app.use("/api/user", authRoute);
@@ -138,6 +142,11 @@ app.use('/api/orders', userOrderRoute);
 app.use('/api/contact', contactRoute);
 app.use('/api/faq', userFaqRoute);
 app.use('/api/qr-codes', userQRCodeRoute);
+
+// Payment gateway: webhook callbacks first (signature-authenticated, no JWT),
+// then the authenticated user deposit routes.
+app.use('/api/payments', paymentWebhookRoute);
+app.use('/api/payments', userPaymentsRoute);
 
 // Admin Routes
 // Audit auto-capture: mounted FIRST on the whole admin surface so it can observe

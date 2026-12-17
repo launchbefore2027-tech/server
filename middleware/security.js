@@ -100,6 +100,13 @@ export const auditLogsLimiter = rateLimit({
   handler: limitHandler('Too many activity-log requests. Please slow down.'),
 });
 
+// POST /payments/deposit — each call creates a real gateway order upstream, so
+// cap it tighter than the general API limiter. Normal use is a few per session.
+export const paymentCreateLimiter = limiter({
+  limit: 30,
+  message: 'Too many deposit attempts. Please wait a few minutes and try again.',
+});
+
 // Helmet configured to add security headers WITHOUT breaking the app:
 // - CSP is disabled because this server also serves images/uploads consumed
 //   cross-origin by the SPA; a strict default CSP would block them.

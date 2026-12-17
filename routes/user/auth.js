@@ -23,6 +23,7 @@ import { sendMSG91OTP, verifyMSG91OTP, resendMSG91OTP } from '../../utils/msg91O
 import { sendEmail } from '../../utils/email/emailService.js';
 import { emailTemplates } from '../../utils/email/emailTemplates.js';
 import { verifyMessageAppKey } from '../../middleware/messageAppAuth.js';
+import { creditDepositToWallet } from '../../utils/depositCredit.js';
 // import { Transaction } from "mongodb";
 import crypto from "crypto";
 
@@ -948,63 +949,12 @@ router.post('/verify-transaction', verifyMessageAppKey, async (req, res) => {
         .json({ success: false, message: 'Transaction not found.' });
     }
 
-    // Update user's wallet - use findOneAndUpdate to ensure atomicity
-    const userUpdate = await User.findOneAndUpdate(
-      { user_id },
-      { $inc: { amount_wallet: +transaction.amount } },
-      { new: true }
+    // Credit the wallet and process the 3-level referral program
+    const { userUpdate, referralEarnings } = await creditDepositToWallet(
+      user,
+      transaction.amount,
+      transaction._id
     );
-
-    // Process deposit and referral program up to three levels of referrer
-    const percentages = [0.05, 0.03, 0.02]; // Level 1: 5%, Level 2: 3%, Level 3: 2%
-    let currentReferrerId = user.referrerId;
-    const referralChain = [];
-    const referralEarnings = [];
-
-    // Build referral chain and create earning records
-    for (let level = 0; level < percentages.length; level++) {
-      if (!currentReferrerId) break;
-
-      const referrer = await User.findById(currentReferrerId);
-      if (!referrer) break;
-
-      referralChain.push(referrer._id);
-      const reward = transaction.amount * percentages[level];
-
-      // Create ReferralEarning record
-      const referralEarning = new ReferralEarning({
-        earnerId: referrer._id,
-        referredUserId: user._id,
-        sourceTransactionId: transaction._id,
-        amount: reward,
-        level: level + 1,
-        percentage: percentages[level],
-        status: 'pending',
-        referralChain: [...referralChain]
-      });
-
-      referralEarnings.push(referralEarning);
-      currentReferrerId = referrer.referrerId; // Move to the next level up
-    }
-
-    // Save all referral earning records
-    if (referralEarnings.length > 0) {
-      await ReferralEarning.insertMany(referralEarnings);
-
-      // Update referrers' wallets and mark earnings as completed
-      for (let i = 0; i < referralEarnings.length; i++) {
-        const earning = referralEarnings[i];
-
-        await User.findByIdAndUpdate(
-          earning.earnerId,
-          { $inc: { amount_wallet: earning.amount } }
-        );
-
-        // Mark earning as completed
-        earning.status = 'completed';
-        await earning.save();
-      }
-    }
 
     // Respond with user data
     res.status(200).json({
