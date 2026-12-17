@@ -119,6 +119,9 @@ app.use(mongoSanitize());
 // Baseline rate limiting across the whole API surface (generous; only blocks flooding).
 app.use("/api", generalApiLimiter);
 
+// Liveness probe for hosting platforms (Render health checks, uptime monitors).
+app.get("/api/health", (req, res) => res.json({ success: true, status: "ok" }));
+
 // Stricter limits on authentication + OTP endpoints to stop brute force / OTP abuse.
 // Each endpoint has its own budget (previously login/register/verify shared one).
 app.use("/api/user/login", loginIpLimiter);

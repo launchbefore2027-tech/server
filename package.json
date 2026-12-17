@@ -31,6 +31,9 @@
   "author": "Arun Kumar",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "bugs": {
     "url": "https://bitbucket.org/lucky_scratch/lucky_scratch_server/issues"
   },

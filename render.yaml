@@ -1,0 +1,70 @@
+# Render Blueprint — deploy via Render Dashboard -> New -> Blueprint.
+# Entries marked `sync: false` are secrets: Render will prompt you to paste
+# their values in the dashboard during setup (they are never stored in the repo).
+services:
+  - type: web
+    name: lucky-scratch-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # --- Database (MongoDB Atlas connection string) ---
+      - key: MONGO_URI
+        sync: false
+
+      # --- Auth ---
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MSG_APP_API_KEY
+        sync: false
+
+      # --- CORS origins for the app/admin frontends ---
+      - key: APP_URL
+        sync: false
+      - key: ADMIN_URL
+        sync: false
+
+      # --- Public base URL of THIS service (needed for SunPay webhooks),
+      #     e.g. https://lucky-scratch-server.onrender.com ---
+      - key: PUBLIC_API_URL
+        sync: false
+
+      # --- SunPay payment gateway ---
+      - key: SUNPAY_BASE_URL
+        value: https://api.silkpay.live
+      - key: SUNPAY_API_TOKEN
+        sync: false
+      # - key: SUNPAY_RETURN_URL
+      #   sync: false
+      # - key: SUNPAY_MAX_DEPOSIT_AMOUNT
+      #   value: "100000"
+
+      # --- Email OTP (Resend) ---
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: RESEND_FROM_NAME
+        value: Lucky Scratch
+
+      # --- Cloudinary (KYC document uploads) ---
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+      # --- MSG91 OTP ---
+      - key: MSG91_TOKEN
+        sync: false
+
+      - key: ENABLE_DEBUG_ROUTES
+        value: "false"
+      - key: AUDIT_LOG_TTL_DAYS
+        value: "0"
