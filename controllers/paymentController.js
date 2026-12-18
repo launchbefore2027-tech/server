@@ -78,8 +78,8 @@ const settleDeposit = async (order, gatewayData = {}) => {
             amount: creditedAmount,
             upi_id: gatewayData.payerVpa || gatewayData.upiId || "sunpay",
             user_id: user.user_id,
-            upi_transaction_id: updated.gatewayOrderNo || updated.merchantOrderNo,
-            comment: `Auto-verified SunPay deposit${updated.utr ? ` | UTR ${updated.utr}` : ""}`,
+            upi_transaction_id: updated.utr || updated.gatewayOrderNo || updated.merchantOrderNo,
+            comment: `Auto-verified SunPay deposit | Order ${updated.merchantOrderNo}`,
             status: "VERIFIED",
             type: "DEPOSIT",
         });
