@@ -262,7 +262,8 @@ router.post('/claim', authenticateToken, async (req, res) => {
         }
 
         // Only the request that actually claimed the ticket reaches here, so points are credited once
-        if (updatedTicket.result.includes('GOLD_POINTS') || updatedTicket.result.includes('SILVER_POINTS') || updatedTicket.result.includes('AMOUNT_POINTS')) {
+        const result = updatedTicket.result || '';
+        if (result.includes('GOLD_POINTS') || result.includes('SILVER_POINTS') || result.includes('AMOUNT_POINTS')) {
             // Update user wallet in a single query
             const updatedUser = await User.findOneAndUpdate(
                 { user_id: user_id },
