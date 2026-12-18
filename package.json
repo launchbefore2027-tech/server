@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://arunluckyscratch2025@bitbucket.org/lucky_scratch/lucky_scratch_server.git"
+    "url": "git+https://github.com/launchbefore2027-tech/server.git"
   },
   "keywords": [
     "Online scratch card game",
@@ -28,16 +28,16 @@
     "Scratch card gaming platform",
     "Free scratch card games"
   ],
-  "author": "Arun Kumar",
+  "author": "Tanishra",
   "license": "ISC",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
   },
   "bugs": {
-    "url": "https://bitbucket.org/lucky_scratch/lucky_scratch_server/issues"
+    "url": "https://github.com/launchbefore2027-tech/server/issues"
   },
-  "homepage": "https://bitbucket.org/lucky_scratch/lucky_scratch_server#readme",
+  "homepage": "https://github.com/launchbefore2027-tech/server#readme",
   "dependencies": {
     "@sendgrid/mail": "^8.1.6",
     "axios": "^1.13.2",

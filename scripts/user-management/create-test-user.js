@@ -11,8 +11,8 @@ async function getTestUserOTP() {
         const db = mongoose.connection.db;
         const usersCollection = db.collection('users');
 
-        // Get the optimal test user: Arun (highest wallet balance for testing sensitive routes)
-        const testUser = await usersCollection.findOne({ mobile_number: '9042103238' });
+        // Get the test user account (seeded for testing sensitive routes)
+        const testUser = await usersCollection.findOne({ mobile_number: '9876501234' });
         
         if (testUser) {
             console.log('✅ Optimal Test User Found:');
@@ -40,7 +40,7 @@ async function getTestUserOTP() {
             
             console.log('\n✅ Verification flags updated');
             console.log('\n📝 Instructions:');
-            console.log('1. Use mobile number: 9042103238');
+            console.log('1. Use mobile number: 9876501234');
             console.log('2. Click "Send OTP" in the app');
             console.log('3. Run this script again to get the newly generated OTP');
             console.log('4. Use that OTP to verify');
@@ -67,7 +67,7 @@ async function retrieveCurrentOTP() {
         const db = mongoose.connection.db;
         const usersCollection = db.collection('users');
 
-        const testUser = await usersCollection.findOne({ mobile_number: '9042103238' });
+        const testUser = await usersCollection.findOne({ mobile_number: '9876501234' });
         
         if (testUser && testUser.otp) {
             console.log('🔐 Current OTP for testing:');
